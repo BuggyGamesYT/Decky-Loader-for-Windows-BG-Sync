@@ -121,35 +121,16 @@ jobs:
         tag: ${{ steps.ready_tag.outputs.tag_name }}
         message: Pre-release ${{ steps.ready_tag.outputs.tag_name }}
 
-  build_linux_x86_64:
-    name: Build tagged artifact (Linux, x86_64)
-    uses: ./.github/workflows/build-linux-x86_64.yml
-    needs: [create_tag]
-
-  build_linux_arm64:
-    name: Build tagged artifact (Linux, arm64)
-    uses: ./.github/workflows/build-linux-arm64.yml
-    needs: [create_tag]
-
-  build_win_x86_64:
-    name: Build tagged artifact (Windows, arm64)
-    uses: ./.github/workflows/build-win-arm64.yml
-    needs: [create_tag]
-
+  # Fork: only Windows x86_64 is built for releases (Buggy only uses this one)
   build_win_arm64:
     name: Build tagged artifact (Windows, x86_64)
     uses: ./.github/workflows/build-win-x86_64.yml
     needs: [create_tag]
 
-  build_macos:
-    name: Build tagged artifact (macOS)
-    uses: ./.github/workflows/build-mac.yml
-    needs: [create_tag]
-
   release:
     name: Release tagged artifacts
     runs-on: ubuntu-26.04
-    needs: [create_tag, build_linux_x86_64, build_linux_arm64, build_win_x86_64, build_win_arm64, build_macos]
+    needs: [create_tag, build_win_arm64]
     steps:
       - name: Fetch package artifacts ⬇️
         uses: actions/download-artifact@v8
@@ -158,7 +139,7 @@ jobs:
 
       - name: Name release assets 🛠️
         run: |
-          ARTIFACTS=("default" "arm64" "win" "win-noconsole" "win-arm64" "win-arm64-noconsole" "mac")
+          ARTIFACTS=("win" "win-noconsole")
 
           for artifact in "${ARTIFACTS[@]}"; do
             echo "naming $artifact"
